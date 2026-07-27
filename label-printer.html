@@ -204,6 +204,7 @@
     padding: 5mm 5mm 4mm;
     display:flex;
     flex-direction:column;
+    flex-shrink:0;
     position:relative;
     font-family: Arial, Helvetica, sans-serif;
     color:#111;
@@ -308,10 +309,13 @@
     body *{visibility:hidden;}
     #printArea, #printArea *{visibility:visible;}
     #printArea{position:absolute; top:0; left:0; margin:0; padding:0;}
-    header, .panel, footer{display:none !important;}
+    header, footer, .panel:not(#labelPanel){display:none !important;}
+    #labelPanel{display:block !important; border:none; padding:0; margin:0;}
+    #labelPanel h2{display:none !important;}
     .label{box-shadow:none; border:1px solid #000; page-break-after:always;}
     .label:last-child{page-break-after:auto;}
   }
+
 </style>
 </head>
 <body>
@@ -2911,7 +2915,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 
   // ---------- Fixed label appearance (not user-editable) ----------
   const LABEL_SIZE_IN = { w: 4, h: 6 };
-  const LABEL_WORDMARK = "Laxcon";
+  const LABEL_WORDMARK = "LAXXCON";
   const LABEL_ORG_NAME = "LAXCON STEELS LIMITED";
   const LABEL_TAGLINE = "THE 'STAIN' LESS PEOPLE";
   const LABEL_FOOTER = "MADE IN INDIA WITH PRIDE  |  www.laxconsteels.com";
