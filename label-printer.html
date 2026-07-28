@@ -254,8 +254,8 @@
   }
   .label .lbl-qr{
     flex-shrink:0;
-    width:22mm;
-    height:22mm;
+    width:26mm;
+    height:26mm;
   }
   .label .lbl-qr svg{
     width:100%;
@@ -305,17 +305,63 @@
     padding:1.6mm 0;
   }
 
+  /* ---- QR Creator: circular 1-inch sticker ---- */
+  #stickerSheet{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6mm;
+  }
+  .sticker{
+    width:1in;
+    height:1in;
+    border-radius:50%;
+    border:1px solid #cfcdc2;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    background:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    overflow:hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    padding:1mm;
+  }
+  .sticker .stk-qr{
+    width:15mm;
+    height:15mm;
+  }
+  .sticker .stk-qr svg{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .sticker .stk-batch{
+    margin-top:0.6mm;
+    font-size:5.2pt;
+    font-weight:700;
+    color:#111;
+    line-height:1.05;
+    text-align:center;
+    max-width:90%;
+    word-break:break-all;
+  }
+
   @media print{
     body *{visibility:hidden;}
     body.printing-batch #printArea, body.printing-batch #printArea *{visibility:visible;}
     body.printing-batch #printArea{position:absolute; top:0; left:0; margin:0; padding:0;}
     body.printing-scan #scanPrintArea, body.printing-scan #scanPrintArea *{visibility:visible;}
     body.printing-scan #scanPrintArea{position:absolute; top:0; left:0; margin:0; padding:0;}
-    header, .tabbar, footer, .panel:not(#labelPanel):not(#scanLabelPanel){display:none !important;}
-    #labelPanel, #scanLabelPanel{display:block !important; border:none; padding:0; margin:0;}
-    #labelPanel h2, #scanLabelPanel h2{display:none !important;}
+    body.printing-sticker #stickerPrintArea, body.printing-sticker #stickerPrintArea *{visibility:visible;}
+    body.printing-sticker #stickerPrintArea{position:absolute; top:0; left:0; margin:0; padding:0;}
+    header, .tabbar, footer, .panel:not(#labelPanel):not(#scanLabelPanel):not(#stickerPanel){display:none !important;}
+    #labelPanel, #scanLabelPanel, #stickerPanel{display:block !important; border:none; padding:0; margin:0;}
+    #labelPanel h2, #scanLabelPanel h2, #stickerPanel h2{display:none !important;}
     .label{box-shadow:none; border:1px solid #000; page-break-after:always;}
     .label:last-child{page-break-after:auto;}
+    .sticker{box-shadow:none !important; page-break-after:always;}
+    .sticker:last-child{page-break-after:auto;}
   }
 
   /* ---- Tabs ---- */
@@ -418,6 +464,7 @@
 
 <div class="tabbar">
   <button class="tabbtn active" id="tabBtnBatch">Batch Upload</button>
+  <button class="tabbtn" id="tabBtnCreator">QR Creator</button>
   <button class="tabbtn" id="tabBtnScan">QR Scanner</button>
 </div>
 
@@ -477,6 +524,71 @@
 
 </div>
 
+<div class="tabpage" id="tabPageCreator">
+
+  <!-- QR CREATOR: turn a file (or manual entry) into 1-inch circular stickers -->
+  <section class="panel">
+    <h2>Create QR Sticker</h2>
+    <p class="small" style="margin:-4px 0 14px;">Generates a 1 inch circular sticker QR containing the same details as the label, with the batch number printed underneath. Load a file directly here, or enter details manually.</p>
+
+    <div class="field-row" id="stickerSourceRow" style="margin-bottom:14px;">
+      <label class="field">Source
+        <select id="stickerSourceSelect">
+          <option value="file">Load Excel / CSV file</option>
+          <option value="manual">Enter manually</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- File source: this tab's own dropzone, independent of Batch Upload tab -->
+    <div id="stickerFileSource">
+      <div class="row">
+        <div class="dropzone" id="stickerDropzone">
+          <p class="big">Drop Excel / CSV file here, or click to browse</p>
+          <p class="small">Expected columns: Batch Number, Heat No, Grade, Size, Length, Weight, So.No, So Li. No</p>
+          <input type="file" id="stickerFileInput" accept=".xlsx,.xls,.csv">
+        </div>
+      </div>
+      <div class="status" id="stickerLoadStatus">No file loaded yet.</div>
+      <div id="stickerFileRows"></div>
+    </div>
+
+    <!-- Manual source -->
+    <div id="stickerManualSource" class="hidden">
+      <div class="field-row">
+        <label class="field">Batch Number<input class="sizeinput" style="width:140px;" id="stkBatch" type="text"></label>
+        <label class="field">Heat No<input class="sizeinput" style="width:140px;" id="stkHeat" type="text"></label>
+        <label class="field">Grade<input class="sizeinput" style="width:100px;" id="stkGrade" type="text"></label>
+        <label class="field">Size<input class="sizeinput" style="width:100px;" id="stkSize" type="text"></label>
+        <label class="field">Length<input class="sizeinput" style="width:100px;" id="stkLength" type="text"></label>
+        <label class="field">Weight<input class="sizeinput" style="width:100px;" id="stkWeight" type="text"></label>
+        <label class="field">So.No<input class="sizeinput" style="width:100px;" id="stkSono" type="text"></label>
+        <label class="field">So Li. No<input class="sizeinput" style="width:100px;" id="stkSoli" type="text"></label>
+        <label class="field">Copies<input class="sizeinput" style="width:70px;" id="stkCopies" type="number" min="1" step="1" value="1"></label>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-accent" id="stickerManualAddBtn">Add Sticker</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:14px;">
+      <button class="btn-primary" id="stickerPrintBtn" disabled>Print Stickers</button>
+      <button class="btn-ghost" id="stickerClearBtn">Clear All</button>
+      <div class="count-pill" id="stickerCountPill">0 sticker(s) ready</div>
+    </div>
+    <div class="status" id="stickerStatus"></div>
+  </section>
+
+  <!-- STICKER PREVIEW / PRINT AREA -->
+  <section class="panel hidden" id="stickerPanel">
+    <h2>Sticker Preview</h2>
+    <div id="stickerPrintArea">
+      <div id="stickerSheet"></div>
+    </div>
+  </section>
+
+</div>
+
 <div class="tabpage" id="tabPageScan">
 
   <!-- QR SCANNER -->
@@ -504,15 +616,27 @@
     </div>
   </section>
 
-  <!-- SCANNED LABEL PREVIEW / PRINT AREA -->
+  <!-- SCANNED RESULT PREVIEW / PRINT AREA -->
   <section class="panel hidden" id="scanLabelPanel">
-    <h2>Scanned Label</h2>
+    <h2 id="scanResultHeading">Scanned Label</h2>
+    <div class="field-row" style="margin-bottom:14px;">
+      <label class="field">Print as
+        <select id="scanPrintModeSelect">
+          <option value="label" selected>Full Label</option>
+          <option value="sticker">QR Sticker (1 inch, circular)</option>
+        </select>
+      </label>
+      <label class="field" id="scanCopiesField">Number of stickers
+        <input class="sizeinput" style="width:70px;" id="scanCopiesInput" type="number" min="1" step="1" value="1">
+      </label>
+    </div>
     <div class="row" style="margin-bottom:14px;">
       <button class="btn-primary" id="scanPrintBtn">Print This Label</button>
       <button class="btn-ghost" id="scanAgainBtn">Scan Another</button>
     </div>
     <div id="scanPrintArea">
       <div id="scanLabelSheet"></div>
+      <div id="scanStickerSheet" class="hidden"></div>
     </div>
   </section>
 
@@ -12995,7 +13119,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
   });
 
-  function handleFile(file){
+  function handleFile(file, onRows){
     loadStatus.textContent = "Reading " + file.name + " ...";
     loadStatus.className = "status";
     const reader = new FileReader();
@@ -13006,21 +13130,85 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         const sheetName = wb.SheetNames[0];
         const ws = wb.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-        parseRows(rows, sheetName);
+        if (onRows){
+          onRows(rows, sheetName);
+        } else {
+          parseRows(rows, sheetName);
+        }
       }catch(err){
-        loadStatus.textContent = "Could not read file: " + err.message;
-        loadStatus.className = "status err";
+        if (onRows){
+          onRows(null, null, err);
+        } else {
+          loadStatus.textContent = "Could not read file: " + err.message;
+          loadStatus.className = "status err";
+        }
       }
     };
     reader.onerror = function(){
-      loadStatus.textContent = "Error reading file.";
-      loadStatus.className = "status err";
+      if (onRows){
+        onRows(null, null, new Error("Error reading file."));
+      } else {
+        loadStatus.textContent = "Error reading file.";
+        loadStatus.className = "status err";
+      }
     };
     reader.readAsArrayBuffer(file);
   }
 
   function normalizeHeader(h){
     return String(h || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  // Generic parser: turns raw sheet rows (array-of-arrays, header first) into
+  // canonical row objects, without touching any Batch Upload tab state.
+  function parseRowsGeneric(rows){
+    if (!rows || rows.length < 2){
+      return { rowObjs: [], extraColHeaders: [], missing: CANONICAL_COLUMNS, error: "Sheet has no data rows." };
+    }
+    const header = rows[0];
+    const localColMap = {};
+    const matchedIdx = new Set();
+    header.forEach((h, idx) => {
+      const norm = normalizeHeader(h);
+      for (const col of CANONICAL_COLUMNS){
+        if (col.match.some(m => norm === m)) {
+          localColMap[col.key] = idx;
+          matchedIdx.add(idx);
+        }
+      }
+    });
+
+    const localExtraColIndexes = [];
+    const localExtraColHeaders = [];
+    header.forEach((h, idx) => {
+      if (matchedIdx.has(idx)) return;
+      const hasData = rows.slice(1).some(r => r && r[idx] !== undefined && r[idx] !== null && String(r[idx]).trim() !== "");
+      if (hasData){
+        localExtraColIndexes.push(idx);
+        const headerText = String(h || "").trim();
+        localExtraColHeaders.push(headerText || ("Column " + XLSX.utils.encode_col(idx)));
+      }
+    });
+
+    const missing = CANONICAL_COLUMNS.filter(c => !(c.key in localColMap));
+
+    const rowObjs = [];
+    for (let r = 1; r < rows.length; r++){
+      const row = rows[r];
+      if (!row || row.every(c => c === "" || c === null || c === undefined)) continue;
+      const obj = {};
+      CANONICAL_COLUMNS.forEach(c => {
+        const idx = localColMap[c.key];
+        obj[c.key] = idx !== undefined ? String(row[idx] !== undefined && row[idx] !== null ? row[idx] : "").trim() : "";
+      });
+      obj.extras = localExtraColIndexes.map((idx, i) => ({
+        label: localExtraColHeaders[i],
+        value: String(row[idx] !== undefined && row[idx] !== null ? row[idx] : "").trim()
+      })).filter(e => e.value !== "");
+      rowObjs.push(obj);
+    }
+
+    return { rowObjs, extraColHeaders: localExtraColHeaders, missing, error: null };
   }
 
   function parseRows(rows, sheetName){
@@ -13271,10 +13459,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       table.appendChild(makeTableRow([[lbl, row[key] || "-"]]));
     });
     table.appendChild(makeTableRow([
-      ["Batch No", row.batch || "-"], ["So.No", row.sono || "-"]
+      ["Batch No", row.batch || "-"]
     ]));
     table.appendChild(makeTableRow([
-      ["So Li. No", row.soli || "-"]
+      ["So.No", row.sono || "-"], ["So Li. No", row.soli || "-"]
     ]));
 
     if (row.extras && row.extras.length){
@@ -13362,15 +13550,21 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   // ---------- Tabs ----------
   // =====================================================================
   const tabBtnBatch = $("tabBtnBatch");
+  const tabBtnCreator = $("tabBtnCreator");
   const tabBtnScan = $("tabBtnScan");
   const tabPageBatch = $("tabPageBatch");
+  const tabPageCreator = $("tabPageCreator");
   const tabPageScan = $("tabPageScan");
 
   function activateTab(which){
     const isScan = which === "scan";
-    tabBtnBatch.classList.toggle("active", !isScan);
+    const isCreator = which === "creator";
+    const isBatch = which === "batch";
+    tabBtnBatch.classList.toggle("active", isBatch);
+    tabBtnCreator.classList.toggle("active", isCreator);
     tabBtnScan.classList.toggle("active", isScan);
-    tabPageBatch.classList.toggle("active", !isScan);
+    tabPageBatch.classList.toggle("active", isBatch);
+    tabPageCreator.classList.toggle("active", isCreator);
     tabPageScan.classList.toggle("active", isScan);
     if (!isScan){
       stopCamera();
@@ -13378,6 +13572,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
 
   tabBtnBatch.addEventListener("click", () => activateTab("batch"));
+  tabBtnCreator.addEventListener("click", () => activateTab("creator"));
   tabBtnScan.addEventListener("click", () => activateTab("scan"));
 
   // =====================================================================
@@ -13391,9 +13586,16 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   const scanStatus = $("scanStatus");
   const scanManualInput = $("scanManualInput");
   const scanLabelPanel = $("scanLabelPanel");
+  const scanResultHeading = $("scanResultHeading");
   const scanLabelSheet = $("scanLabelSheet");
+  const scanStickerSheet = $("scanStickerSheet");
+  const scanPrintModeSelect = $("scanPrintModeSelect");
+  const scanCopiesField = $("scanCopiesField");
+  const scanCopiesInput = $("scanCopiesInput");
   const scanPrintBtn = $("scanPrintBtn");
   const scanAgainBtn = $("scanAgainBtn");
+
+  let scanCurrentRow = null; // last decoded row, kept so switching print mode re-renders without rescanning
 
   let scanStream = null;
   let scanRAF = null;
@@ -13437,19 +13639,51 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     scanLabelSheet.innerHTML = "";
     const label = buildLabelElement(row, { wIn, hIn, org, tagline, footerText, wordmark });
     scanLabelSheet.appendChild(label);
+  }
+
+  function renderScanOutput(){
+    if (!scanCurrentRow) return;
+    const isSticker = scanPrintModeSelect.value === "sticker";
+
+    scanResultHeading.textContent = isSticker ? "Scanned QR Sticker" : "Scanned Label";
+    scanPrintBtn.textContent = isSticker ? "Print Sticker(s)" : "Print This Label";
+    scanCopiesField.classList.toggle("hidden", !isSticker);
+
+    if (isSticker){
+      scanLabelSheet.classList.add("hidden");
+      scanStickerSheet.classList.remove("hidden");
+      scanStickerSheet.innerHTML = "";
+      const copies = Math.max(1, parseInt(scanCopiesInput.value, 10) || 1);
+      for (let i = 0; i < copies; i++){
+        scanStickerSheet.appendChild(buildStickerElement(scanCurrentRow));
+      }
+    } else {
+      scanStickerSheet.classList.add("hidden");
+      scanLabelSheet.classList.remove("hidden");
+      renderScannedLabel(scanCurrentRow);
+    }
+
     scanLabelPanel.classList.remove("hidden");
     if (typeof scanLabelPanel.scrollIntoView === "function"){
       scanLabelPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
+  scanPrintModeSelect.addEventListener("change", renderScanOutput);
+  scanCopiesInput.addEventListener("input", () => {
+    if (scanPrintModeSelect.value === "sticker") renderScanOutput();
+  });
+
   function handleDecodedText(text){
     if (scanBusy) return;
     scanBusy = true;
     stopCamera();
     const row = parseQrPayload(text);
-    renderScannedLabel(row);
-    scanStatus.textContent = "QR code scanned successfully. Review the label below, then print.";
+    scanCurrentRow = row;
+    scanPrintModeSelect.value = "label"; // default to Full Label per scan
+    scanCopiesInput.value = "1";
+    renderScanOutput();
+    scanStatus.textContent = "QR code scanned successfully. Review below, then print.";
     scanStatus.className = "status ok";
   }
 
@@ -13565,16 +13799,279 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
   scanAgainBtn.addEventListener("click", () => {
     scanLabelPanel.classList.add("hidden");
+    scanCurrentRow = null;
     scanBusy = false;
     scanStatus.textContent = "Camera is off. Click \"Start Camera\" and point it at a label's QR code.";
     scanStatus.className = "status";
   });
 
   scanPrintBtn.addEventListener("click", () => {
-    ensurePageSizeStyle();
+    const isSticker = scanPrintModeSelect.value === "sticker";
+    if (isSticker){
+      ensurePageSizeStyleSticker();
+    } else {
+      ensurePageSizeStyle();
+    }
     document.body.classList.remove("printing-batch");
+    document.body.classList.remove("printing-sticker");
     document.body.classList.add("printing-scan");
     window.print();
+  });
+
+  // =====================================================================
+  // ---------- QR Creator (1 inch circular sticker) ----------
+  // =====================================================================
+  const stickerSourceSelect = $("stickerSourceSelect");
+  const stickerFileSource = $("stickerFileSource");
+  const stickerDropzone = $("stickerDropzone");
+  const stickerFileInput = $("stickerFileInput");
+  const stickerLoadStatus = $("stickerLoadStatus");
+  const stickerFileRows = $("stickerFileRows");
+  const stickerManualSource = $("stickerManualSource");
+  const stickerManualAddBtn = $("stickerManualAddBtn");
+  const stickerPrintBtn = $("stickerPrintBtn");
+  const stickerClearBtn = $("stickerClearBtn");
+  const stickerCountPill = $("stickerCountPill");
+  const stickerStatus = $("stickerStatus");
+  const stickerPanel = $("stickerPanel");
+  const stickerSheet = $("stickerSheet");
+
+  let stickerFileRawRows = []; // rows parsed from this tab's own uploaded file
+  let stickerRows = [];        // rows queued for sticker printing (each may repeat via "copies")
+
+  function emptyCanonicalRow(){
+    const row = {};
+    CANONICAL_COLUMNS.forEach(c => { row[c.key] = ""; });
+    row.extras = [];
+    return row;
+  }
+
+  function ensurePageSizeStyleSticker(){
+    let styleTag = document.getElementById("dynamicStickerPageSize");
+    if (!styleTag){
+      styleTag = document.createElement("style");
+      styleTag.id = "dynamicStickerPageSize";
+      document.head.appendChild(styleTag);
+    }
+    styleTag.textContent = "@page { size: 1in 1in; margin: 0; }";
+  }
+
+  function buildStickerElement(row){
+    const sticker = document.createElement("div");
+    sticker.className = "sticker";
+
+    const qrWrap = document.createElement("div");
+    qrWrap.className = "stk-qr";
+    sticker.appendChild(qrWrap);
+
+    const batchEl = document.createElement("div");
+    batchEl.className = "stk-batch";
+    batchEl.textContent = row.batch || "-";
+    sticker.appendChild(batchEl);
+
+    try{
+      const payload = rowQrPayload(row);
+      const qr = qrcode(0, "M");
+      qr.addData(payload);
+      qr.make();
+      qrWrap.innerHTML = qr.createSvgTag({ scalable: true });
+    }catch(err){
+      qrWrap.textContent = "QR error";
+      qrWrap.style.fontSize = "5pt";
+      qrWrap.style.color = "#b3401f";
+    }
+
+    return sticker;
+  }
+
+  function renderStickers(){
+    stickerSheet.innerHTML = "";
+    let total = 0;
+    stickerRows.forEach(entry => {
+      const copies = Math.max(1, parseInt(entry.copies, 10) || 1);
+      for (let i = 0; i < copies; i++){
+        stickerSheet.appendChild(buildStickerElement(entry.row));
+        total++;
+      }
+    });
+    const has = total > 0;
+    stickerPanel.classList.toggle("hidden", !has);
+    stickerPrintBtn.disabled = !has;
+    stickerCountPill.textContent = total + " sticker(s) ready";
+  }
+
+  // ---- File source (this tab's own dropzone) ----
+  stickerDropzone.addEventListener("click", () => stickerFileInput.click());
+  stickerDropzone.addEventListener("dragover", (e) => { e.preventDefault(); stickerDropzone.classList.add("drag"); });
+  stickerDropzone.addEventListener("dragleave", () => stickerDropzone.classList.remove("drag"));
+  stickerDropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    stickerDropzone.classList.remove("drag");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleStickerFile(e.dataTransfer.files[0]);
+  });
+  stickerFileInput.addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) handleStickerFile(e.target.files[0]);
+  });
+
+  function handleStickerFile(file){
+    handleFile(file, (rows, sheetName, err) => {
+      if (err){
+        stickerLoadStatus.textContent = "Could not read file: " + err.message;
+        stickerLoadStatus.className = "status err";
+        return;
+      }
+      const result = parseRowsGeneric(rows);
+      if (result.error){
+        stickerLoadStatus.textContent = result.error;
+        stickerLoadStatus.className = "status err";
+        return;
+      }
+      stickerFileRawRows = result.rowObjs;
+      if (result.missing.length){
+        stickerLoadStatus.textContent = "Warning: could not find column(s): " +
+          result.missing.map(m => LABELS[m.key]).join(", ") + ". Loaded " + stickerFileRawRows.length + " row(s) from '" + sheetName + "'.";
+        stickerLoadStatus.className = "status err";
+      } else {
+        stickerLoadStatus.textContent = "Loaded " + stickerFileRawRows.length + " row(s) from '" + sheetName + "'.";
+        stickerLoadStatus.className = "status ok";
+      }
+      renderStickerFileRows();
+    });
+  }
+
+  function renderStickerFileRows(){
+    stickerFileRows.innerHTML = "";
+    if (!stickerFileRawRows.length) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    wrap.style.marginTop = "10px";
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    ["", "Batch No", "Heat No", "Grade", "Size", "So.No", "So Li. No", "Copies"].forEach(h => {
+      const th = document.createElement("th");
+      th.textContent = h;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    stickerFileRawRows.forEach((row, idx) => {
+      const tr = document.createElement("tr");
+
+      const cbTd = document.createElement("td");
+      cbTd.className = "checkbox-cell";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.dataset.idx = idx;
+      cbTd.appendChild(cb);
+      tr.appendChild(cbTd);
+
+      [row.batch, row.heat, row.grade, row.size, row.sono, row.soli].forEach(v => {
+        const td = document.createElement("td");
+        td.textContent = v || "-";
+        tr.appendChild(td);
+      });
+
+      const copiesTd = document.createElement("td");
+      const copiesInput = document.createElement("input");
+      copiesInput.type = "number";
+      copiesInput.min = "1";
+      copiesInput.step = "1";
+      copiesInput.value = "1";
+      copiesInput.className = "sizeinput";
+      copiesInput.style.width = "56px";
+      copiesInput.dataset.idx = idx;
+      copiesTd.appendChild(copiesInput);
+      tr.appendChild(copiesTd);
+
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    stickerFileRows.appendChild(wrap);
+
+    const btnRow = document.createElement("div");
+    btnRow.className = "row";
+    btnRow.style.marginTop = "10px";
+    const addBtn = document.createElement("button");
+    addBtn.className = "btn-accent";
+    addBtn.textContent = "Add Selected as Stickers";
+    addBtn.addEventListener("click", () => {
+      const checked = Array.from(wrap.querySelectorAll('input[type=checkbox]:checked'));
+      if (!checked.length){
+        stickerStatus.textContent = "Select at least one row above.";
+        stickerStatus.className = "status err";
+        return;
+      }
+      checked.forEach(cb => {
+        const idx = parseInt(cb.dataset.idx, 10);
+        const copiesInput = wrap.querySelector('input[type=number][data-idx="' + idx + '"]');
+        const copies = Math.max(1, parseInt(copiesInput && copiesInput.value, 10) || 1);
+        if (stickerFileRawRows[idx]) stickerRows.push({ row: stickerFileRawRows[idx], copies });
+      });
+      renderStickers();
+      stickerStatus.textContent = "Added " + checked.length + " row(s) as sticker(s).";
+      stickerStatus.className = "status ok";
+    });
+    btnRow.appendChild(addBtn);
+    stickerFileRows.appendChild(btnRow);
+  }
+
+  // ---- Source toggle ----
+  stickerSourceSelect.addEventListener("change", () => {
+    const isManual = stickerSourceSelect.value === "manual";
+    stickerManualSource.classList.toggle("hidden", !isManual);
+    stickerFileSource.classList.toggle("hidden", isManual);
+  });
+
+  // ---- Manual source ----
+  stickerManualAddBtn.addEventListener("click", () => {
+    const row = emptyCanonicalRow();
+    row.batch = $("stkBatch").value.trim();
+    row.heat = $("stkHeat").value.trim();
+    row.grade = $("stkGrade").value.trim();
+    row.size = $("stkSize").value.trim();
+    row.length = $("stkLength").value.trim();
+    row.weight = $("stkWeight").value.trim();
+    row.sono = $("stkSono").value.trim();
+    row.soli = $("stkSoli").value.trim();
+    const copies = Math.max(1, parseInt($("stkCopies").value, 10) || 1);
+
+    if (!row.batch && !row.heat && !row.grade){
+      stickerStatus.textContent = "Enter at least Batch Number, Heat No, or Grade.";
+      stickerStatus.className = "status err";
+      return;
+    }
+
+    stickerRows.push({ row, copies });
+    renderStickers();
+    stickerStatus.textContent = "Added " + copies + " sticker(s).";
+    stickerStatus.className = "status ok";
+
+    ["stkBatch","stkHeat","stkGrade","stkSize","stkLength","stkWeight","stkSono","stkSoli"].forEach(id => { $(id).value = ""; });
+    $("stkCopies").value = "1";
+  });
+
+  stickerClearBtn.addEventListener("click", () => {
+    stickerRows = [];
+    renderStickers();
+    stickerStatus.textContent = "Cleared.";
+    stickerStatus.className = "status";
+  });
+
+  stickerPrintBtn.addEventListener("click", () => {
+    ensurePageSizeStyleSticker();
+    document.body.classList.remove("printing-batch");
+    document.body.classList.remove("printing-scan");
+    document.body.classList.add("printing-sticker");
+    window.print();
+  });
+
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printing-sticker");
   });
 
 })();
